@@ -13,7 +13,7 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 | --- | --- | --- | --- |
 | <DIEN_MSSV_SO_P1> | Hoàng Bá Đạt | P1 | Nhóm trưởng, hướng dẫn & kế hoạch (`audit_plan.md`), `prelabel_report.md`, `script_note.md`, phiếu `TK-3.md`, điều phối QC & quyết định (`decision.md`, `diagnosis.json`), giữ mốc Git (`15:00`, `lock-d25`, `submit-d25`), trình bày phản biện |
 | <DIEN_MSSV_SO_P2> | Đức Anh | P2 | Phụ trách script (`src/batch_checks.py`, `batch_report.json`, `flags.csv`), chạy tool T1 (`pp_prelabel`, `cost`), chạy sửa lô (`fix_lot.py`, `fix_log.csv`), thống kê T5 & phiếu `TK-2.md`, chạy `qc_sample summary`, viết `group_report.md` & số liệu phản biện |
-| <DIEN_MSSV_SO_P3> | Sơn | P3 | Vận hành Docker/CVAT chủ lực, xử lý 10 box T1, phụ trách nhật ký mở box (`audit_log.csv`, giữ trần 40 lượt soi), viết `model_defect_report.md` & phiếu `TK-1.md`, hỗ trợ gom `qc.csv`, dựng 5 slide `present.pdf` |
+| 2A202603098 | Nguyễn Hồng Sơn | P3 | Vận hành Docker/CVAT chủ lực, xử lý 10 box T1, phụ trách nhật ký mở box (`audit_log.csv`, giữ trần 40 lượt soi), viết `model_defect_report.md` & phiếu `TK-1.md`, hỗ trợ gom `qc.csv`, dựng 5 slide `present.pdf` |
 
 > **Lưu ý trước 17:25 (`lock-d25`):** `labkit/git_gate.py` yêu cầu cột `MSSV` ở bảng trên **chỉ gồm chữ số (`[0-9]+`)** và khớp tên tệp báo cáo cá nhân `report/team/<MSSV>_<HoTen>.md`. Cả nhóm cập nhật `<DIEN_MA_NHOM>`, họ tên đầy đủ và MSSV dạng số trước khi khóa bài.
 
