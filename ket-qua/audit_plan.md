@@ -41,4 +41,4 @@ Cách rút box: Với lô **có cảnh báo từ script**, mở tối đa 3 box 
 
 ## 5. Thay đổi sau khóa (ghi giờ và lý do)
 
--
+thay đổi 19:25: thống nhất mã nhóm là `nhom3` (tiêu đề dòng 1 ghi `<nhom3>` do gõ nhầm dấu ngoặc), không đổi nội dung kế hoạch vì chỉ sửa cách ghi mã nhóm.

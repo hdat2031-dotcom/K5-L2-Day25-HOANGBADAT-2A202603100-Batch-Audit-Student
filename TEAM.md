@@ -1,6 +1,6 @@
 # TEAM · Day 25
 
-- Mã nhóm: <nhom3>
+- Mã nhóm: nhom3
 - Lớp: L2
 
 Mỗi người có một mã vai `P1` … `P5`; dùng đúng mã này trong mọi nhật ký. T4 có 3 vòng, sau mỗi vòng lô chuyển sang người kế tiếp, nên mỗi lô qua 3 người. `lo1` … `lo6` trong bảng là 6 lô; số lô trong ô là lô bạn phụ trách ở vòng đó.
@@ -15,7 +15,7 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 | 2A202603209 | Nguyễn Đức Anh | P2 | Phụ trách script (`src/batch_checks.py`, `batch_report.json`, `flags.csv`), chạy tool T1 (`pp_prelabel`, `cost`), chạy sửa lô (`fix_lot.py`, `fix_log.csv`), thống kê T5 & phiếu `TK-2.md`, chạy `qc_sample summary`, viết `group_report.md` & số liệu phản biện |
 | 2A202603098 | Nguyễn Hồng Sơn | P3 | Vận hành Docker/CVAT chủ lực, xử lý 10 box T1, phụ trách nhật ký mở box (`audit_log.csv`, giữ trần 40 lượt soi), viết `model_defect_report.md` & phiếu `TK-1.md`, hỗ trợ gom `qc.csv`, dựng 5 slide `present.pdf` |
 
-> **Lưu ý trước 17:25 (`lock-d25`):** `labkit/git_gate.py` yêu cầu cột `MSSV` ở bảng trên **chỉ gồm chữ số (`[0-9]+`)** và khớp tên tệp báo cáo cá nhân `report/team/<MSSV>_<HoTen>.md`. Cả nhóm cập nhật `<DIEN_MA_NHOM>`, họ tên đầy đủ và MSSV dạng số trước khi khóa bài.
+> **Lưu ý trước 17:25 (`lock-d25`):** `labkit/git_gate.py` yêu cầu cột `MSSV` ở bảng trên **chỉ gồm chữ số (`[0-9]+`)** và khớp tên tệp báo cáo cá nhân `report/team/<MSSV>_<HoTen>.md`. Cả nhóm cập nhật họ tên đầy đủ và MSSV dạng số trước khi khóa bài.
 
 ## Chia vòng
 
