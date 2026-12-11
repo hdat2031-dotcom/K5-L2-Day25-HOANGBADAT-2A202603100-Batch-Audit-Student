@@ -1,0 +1,8 @@
+lot,frame,box_id,class,pass,reviewer,opened,code,level,scope,fixed,note
+lo5,s04f58,p4,Car,2,P1,Y,OK,,le,N,pp_id=872; Car 8.6m om sat cum diem va cham mat duong; lo5 khong co lech hang loat
+lo5,s01f40,p29,Pedestrian,2,P1,Y,OK,,le,N,pp_id=634; Pedestrian dung via he; l=0.97m hoi dai nhung la sai so tu nhien cua model
+lo6,s05f41,p7,Car,2,P1,Y,E2,nang,ca_lo,Y,pp_id=500; side view: day hop bay tren mat duong ~0.5m (script dz_ground=+0.57m)
+lo6,s04f47,p8,Car,2,P1,Y,E2,nang,ca_lo,Y,pp_id=558; side view: day hop bay tren mat duong ~0.5m (script dz_ground=+0.60m)
+lo6,s01f43,p5,Cyclist,2,P1,Y,E2,nang,ca_lo,Y,pp_id=487; side view: day hop bay tren mat duong (script dz_ground=+0.36m); cung huong voi Car => L-Z ca lo
+lo6,s01f43,p10,Car,3,P1,Y,OK,,ca_lo,Y,pp_id=185; vong 3 xac minh tren D25-NHOM3-lo6-fixed (dz=-0.45): day hop Car cham sat mat duong
+lo6,s01f43,p23,Cyclist,3,P1,Y,OK,,ca_lo,Y,pp_id=99; vong 3 xac minh tren D25-NHOM3-lo6-fixed (dz=-0.45): day hop Cyclist cham sat mat duong
