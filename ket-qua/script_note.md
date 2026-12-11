@@ -1,0 +1,32 @@
+# Ghi chú script · Nhóm nhom3
+
+## 1. Quy tắc đo cả batch bắt được gì, với ngưỡng nào
+
+Nhóm hoàn thiện 5 hàm `batch_rule_*` trong `src/batch_checks.py` (cùng 3 quy tắc từng box `rule_base` → `E2`, `rule_size` → `E3`, `rule_points` → `E6` xuất ra `ket-qua/flags.csv` tổng cộng 516 cờ box) và chạy trên cả 6 lô (`ket-qua/batch_report.json`). Kết quả bản v2 bắt chính xác 4 lô lỗi và giữ sạch 2 lô:
+
+- **`batch_rule_xy` (`L-XY`)** — Quét dịch ngang `(dx, dy) ∈ [-0,6; +0,6]` m (bước `0,1 m`) cho class chính (`n ≥ 15`, `base_pts ≥ 500`); cảnh báo khi khoảng dịch `hypot(best_dx, best_dy) ≥ 0,30 m` và lượng điểm LiDAR lọt vào box tăng `≥ 30%`:
+  - **Bắt được `lo1`:** Car (`n = 141`) tăng từ `25.086` lên `36.281` điểm (**+44,6%**) tại `dx = -0,4 m, dy = +0,3 m` (`shift = 0,50 m`); Cyclist (`n = 69`) tăng từ `5.164` lên `8.895` điểm (**+72,3%**) tại `dx = -0,4 m, dy = +0,4 m` (`shift = 0,566 m`). Các lô còn lại chỉ tăng `0,0%–20,7%`.
+- **`batch_rule_yaw` (`L-YAW`)** — Trong bán kính `8 m` (`ctx.neighbors`), lọc các cặp `Cyclist–Car` song song (loại cặp ngã tư vuông góc `45°–135°`); cảnh báo khi có `≥ 5` cặp song song và tỉ lệ lệch `> 135°` đạt `≥ 55%`:
+  - **Bắt được `lo3`:** `10` cặp song song (`17` cặp tổng cộng trong `8 m`), có **`7/10` (`70,0%`)** Cyclist quay ngược hướng Car lân cận (`sample_boxes_for_camera_check`: `s01f33:p6`, `s01f33:p23`, `s03f14:p17`, `s03f14:p25`, `s03f45:p3`, `s03f45:p29`). Các lô khác đều `≤ 47,6%`.
+- **`batch_rule_size` (`L-SIZE`)** — Với class chính (`n ≥ 15`), cảnh báo khi tỉ lệ nằm trong Bảng 4.3 `< 35%`, hoặc trung vị `(l, w, h)` nằm ngoài Bảng 4.3, hoặc `E3 ≥ 35%` (hoặc `E3 ≥ 40%` ở bất kỳ class `n ≥ 5` nào):
+  - **Bắt được `lo4`:** Riêng Car (`n = 135`) có trung vị **`3,540 × 1,486 × 1,274 m`**, tỉ lệ trong Bảng 4.3 = **`0,0%`** (`0/135` box đạt), `E3 = 35,6%` (bị co ~`0,85×` so với chuẩn VF `4,42 × 1,80 × 1,55 m` và ~`0,86×` so với Car của `lo1, lo3, lo5, lo6`). Cyclist (`96,7%`) và Pedestrian (`60,0%`) của `lo4` vẫn bình thường.
+- **`batch_rule_base` (`L-Z`)** — So sánh đồng thời trung vị đáy `base = z − h/2` với `REF_BASE` và với mặt đất quanh box `ctx.ground_z(box)` (có trừ phần chênh lệch chuẩn cho class trên vỉa hè như Pedestrian `-1,46 m` vs `-1,70 m`); cảnh báo khi cả 2 độ lệch cùng dấu và vượt `0,25 m`:
+  - **Bắt được `lo6`:** Cả 3 class bay cao đồng loạt: Car (`n = 128`, `median_base = -1,23 m`, `dz_ground = +0,518 m`, `E2 = 77,8%`), Cyclist (`n = 59`, `median_base = -0,89 m`, `dz_ground = +0,555 m`, `E2 = 71,4%`), Pedestrian (`n = 5`, `median_base = -0,852 m`, `dz_ground = +0,873 m`, `E2 = 80,0%`).
+- **`batch_rule_empty_boxes` (`L-OTHER`)** — Cảnh báo khi class có `n ≥ 5` đạt tỉ lệ box ít điểm `E6 ≥ 50%` mà `E2 < 50%`. Không có lô nào vượt ngưỡng (`E6` các class `0,0%–22,2%`).
+- **2 lô không có cờ (`L-NONE`):** `lo2` (`Car 4,39 × 1,83 × 1,56 m`, `E2 = 11,5%`, `E6 = 0,0%`, không có `pp_score` và có `Truck`/`Bus`) và `lo5` (`Car 4,12 × 1,74 × 1,50 m`, `in_table = 69,1%`, `E2 = 29,3%`, `E6 = 8,1%`).
+
+## 2. Cảnh báo nhầm đã thấy (batch nào, vì sao)
+
+Ở lần chạy bản v1 theo đúng ngưỡng nháp ban đầu trong `audit_plan.md`, script phát sinh **7 cảnh báo nhầm và bỏ sót 1 lô (`lo3`)** vì 4 nguyên nhân sau:
+
+1. **Cảnh báo nhầm `L-SIZE` trên cả 5 lô sạch `lo1, lo2, lo3, lo5, lo6` (và Ped `lo5`):** Model PointPillars tự nhiên dự đoán Car hơi gọn (`3,99–4,12 × 1,72–1,74 × 1,49–1,50 m`, sát mép dưới `3,8 × 1,7 × 1,4 m` của Bảng 4.3), nên tỉ lệ lọt Bảng 4.3 của các lô bình thường chỉ đạt **`50,8%–69,1%`** (`< 70%` ở v1). Ở `lo2`, Cyclist có `in_table_rate = 53,3%` và ở `lo5`, Pedestrian (`n = 10`) hơi dài (`0,98 m`, `in_table = 20%`, `E3 = 30%`). Sau khi hiệu chỉnh ngưỡng class chính `n ≥ 15` xuống `< 35%` (hoặc trung vị lọt ngoài Bảng 4.3 / `E3 ≥ 35%`), script chỉ giữ lại đúng **`lo4:L-SIZE` (`0,0%`)**.
+2. **Cảnh báo nhầm `L-XY` trên `lo2` và `lo6`:** Bản v1 đo độ lệch tâm điểm bên trong box (`mean(pts_in) - center > 0,30 m`). Vì tia LiDAR chỉ quét mặt xe hướng về cảm biến (self-occlusion) nên tâm cụm điểm trên `lo2` Car lệch `-0,461 m` theo trục hướng tâm dù box vẫn ôm sát xe; còn trên `lo6`, do box bay cao `+0,5 m` chỉ cắt phần nóc xe hẹp nên gây lệch giả `0,307 m`. Khi chuyển sang đo mức tăng số điểm LiDAR dưới phép dịch thử `(dx, dy)` (`shift ≥ 0,30 m` và `gain ≥ +30%`), chỉ `lo1` tăng mạnh (`+44,6%` Car, `+72,3%` Cyclist), còn `lo2` (`+0,2%`) và `lo6` (`+0,3%`) biến mất hoàn toàn; `lo4` chỉ tăng `+20,7%` do box co nhỏ bám mép cản trước nên cũng không bị báo nhầm.
+3. **Cảnh báo nhầm `L-Z` trên `lo5`:** Nhánh phụ ở v1 (`ground_excess > 0,25 m` & `E2 ≥ 40%`) kích hoạt trên `10` Pedestrian đứng vỉa hè/bậc cao (`E2 = 70,0%`, `dz_ground = +0,494 m`) dù `median_base = -1,333 m` chỉ lệch `REF_BASE (-1,46 m)` có `+0,127 m`. Sau khi yêu cầu đồng thời lệch cả `REF_BASE` và `ground_z`, `lo5` hết cờ giả.
+4. **Bỏ sót `lo3:L-YAW` ở v1:** Vì mẫu số tính cả các cặp `Cyclist–Car` vuông góc ở ngã tư (`7/17 = 41,2% < 50%`), v1 bỏ sót `lo3`. Lọc riêng các cặp song song (`< 45°` hoặc `> 135°`) giúp tách rõ `lo3` (`70,0%`) khỏi `lo1` (`45,0%`) và `lo6` (`47,6%`).
+
+## 3. Thứ script không bắt được và cách nhóm bù bằng cách mở box (kèm kiểm tra quy tắc)
+
+- **Hướng đầu–đuôi `180°` của `Cyclist` (`lo3`):** Point cloud của xe máy/xe đạp khá đối xứng trục dọc (PCA chỉ phân biệt được trục dài `mod 180°`), còn phép so sánh `Cyclist–Car` song song ở các lô khác vẫn có tỉ lệ ngược tự nhiên `23%–48%` do đường hai chiều. Do đó ở T4 nhóm bắt buộc **mở ≥ 2–3 box `Cyclist` trên `lo3` và xem 7 ảnh camera** trong CVAT để xác nhận bằng mắt đầu xe bị quay ngược 180° trước khi xoay lô.
+- **Phân biệt `Cyclist` thấp (`h ≈ 1,15 m`) ở `lo2` và `Pedestrian` dài ở `lo5`:** Nhóm mở kiểm chứng **2 box/lô** ở `lo2` và `lo5` kèm ảnh camera để xác nhận đó là xe đậu không có người ngồi / sai số tự nhiên của model, tránh báo oan `L-NONE`.
+- **Biên độ dịch chính xác ở `lo1` và lỗi từng box (`E4` sai class, `E5` thiếu box, `E6` box ma):** Script lưới bước `0,1 m` và kiểm từng box không thể tự kết luận `E4/E5`. Nhóm mở **3 box/lô** cho `lo1, lo3, lo4, lo6` (góc nhìn BEV, side view và camera) để chốt tham số sửa, và sau khi chạy `fix_lot.py` sẽ chạy lại `batch_checks.py --fixed` đồng thời mở **≥ 2 box khác** ở Vòng 3 để xác minh.
+- **Kiểm tra quy tắc (`RULES.md`):** Toàn bộ quy tắc do AI gợi ý và nhóm hiệu chỉnh đã được kiểm chứng lại bằng (1) `17/17` unit test chuẩn trong `tests/` (`check_setup.py` thoát 0), (2) đối chiếu phân phối liên lô trên 6 lô thực tế, và (3) bước xác minh trực quan trên CVAT ở T4 trước khi sửa và trước khi kết luận.

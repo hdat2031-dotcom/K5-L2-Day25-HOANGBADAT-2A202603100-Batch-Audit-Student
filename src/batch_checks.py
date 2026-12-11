@@ -39,13 +39,16 @@ REF_BASE = {"Car": -1.74, "Truck": -1.65, "Bus": -1.73, "Cyclist": -1.56, "Pedes
 LOT_TYPES = ("L-YAW", "L-SIZE", "L-Z", "L-XY", "L-OTHER", "L-NONE")
 MAX_RANGE = 50.0
 MIN_CLASS_N = 5
+MIN_MAJOR_CLASS_N = 15
 TYPICAL_CAR = (4.42, 1.80, 1.55)
 BASE_DIFF_THRESH = 0.25
-SIZE_IN_TABLE_THRESH = 0.70
+SIZE_IN_TABLE_THRESH = 0.35
 XY_SHIFT_THRESH = 0.30
+XY_PTS_GAIN_THRESH = 0.30
 YAW_FLIP_DEG = 135.0
+YAW_SAME_DEG = 45.0
 YAW_NEIGHBOR_RADIUS = 8.0
-YAW_FLIP_RATE_THRESH = 0.50
+YAW_FLIP_RATE_THRESH = 0.55
 E6_RATE_THRESH = 0.50
 
 
@@ -145,9 +148,9 @@ def batch_rule_base(lot, ctx):
             expected_offset = max(0.0, ref - (-1.70))
             ground_excess = med_dz_ground - expected_offset
             triggered = (
-                (abs(diff_ref) > BASE_DIFF_THRESH and abs(ground_excess) > BASE_DIFF_THRESH
-                 and diff_ref * ground_excess > 0)
-                or (abs(ground_excess) > BASE_DIFF_THRESH and e2_rate >= 0.40)
+                abs(diff_ref) > BASE_DIFF_THRESH
+                and abs(ground_excess) > BASE_DIFF_THRESH
+                and diff_ref * ground_excess > 0
             )
         else:
             ground_excess = None
@@ -178,7 +181,7 @@ def batch_rule_size(lot, ctx):
         evidence[f"median_lwh_{key}"] = [med["l"], med["w"], med["h"]]
         evidence[f"in_table_rate_{key}"] = in_table_rate
         evidence[f"e3_rate_{key}"] = e3_rate
-        if in_table_rate < SIZE_IN_TABLE_THRESH or med_outside or e3_rate >= 0.40:
+        if (len(group) >= MIN_MAJOR_CLASS_N and (in_table_rate < SIZE_IN_TABLE_THRESH or med_outside or e3_rate >= 0.35)) or (e3_rate >= 0.40):
             flag = True
             if cls == "Car":
                 evidence["suggested_scale_car_vs_typical"] = [
@@ -188,37 +191,61 @@ def batch_rule_size(lot, ctx):
 
 
 def batch_rule_xy(lot, ctx):
-    """Median horizontal offset between box center and mean of enclosed LiDAR points."""
+    """Grid search horizontal (dx, dy) shift maximizing enclosed LiDAR points per major class."""
     evidence, flag = {}, False
+    shifts = [round(-0.6 + 0.1 * i, 1) for i in range(13)]
     for cls in SIZES:
-        dxs, dys = [], []
-        for b in lot:
-            if b["label"] != cls:
-                continue
-            pts = ctx.points_in(b)
-            if len(pts) < 5:
-                continue
-            dxs.append(float(np.mean(pts[:, 0])) - b["x"])
-            dys.append(float(np.mean(pts[:, 1])) - b["y"])
-        if len(dxs) < MIN_CLASS_N:
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < MIN_MAJOR_CLASS_N:
             continue
-        med_dx = round(statistics.median(dxs), 3)
-        med_dy = round(statistics.median(dys), 3)
-        shift = round(math.hypot(med_dx, med_dy), 3)
+        local = []
+        for b in group:
+            pts = ctx.points(b["frame"])
+            m = (
+                (np.abs(pts[:, 0] - b["x"]) <= b["l"] / 2 + 1.2)
+                & (np.abs(pts[:, 1] - b["y"]) <= b["l"] / 2 + 1.2)
+                & (np.abs(pts[:, 2] - b["z"]) <= b["h"] / 2)
+            )
+            sub = pts[m, :2]
+            if len(sub):
+                local.append((b, sub, math.cos(b["yaw"]), math.sin(b["yaw"])))
+        base_pts = 0
+        best = (-1, 0.0, 0.0)
+        for dx in shifts:
+            for dy in shifts:
+                tot = 0
+                for b, sub, c, s in local:
+                    rx = sub[:, 0] - (b["x"] + dx)
+                    ry = sub[:, 1] - (b["y"] + dy)
+                    u = np.abs(c * rx + s * ry)
+                    v = np.abs(-s * rx + c * ry)
+                    tot += int(np.count_nonzero((u <= b["l"] / 2) & (v <= b["w"] / 2)))
+                if dx == 0.0 and dy == 0.0:
+                    base_pts = tot
+                if tot > best[0]:
+                    best = (tot, dx, dy)
+        best_pts, best_dx, best_dy = best
+        pts_gain_pct = round((best_pts - base_pts) / max(base_pts, 1), 3)
+        shift = round(math.hypot(best_dx, best_dy), 3)
         key = cls.lower()
-        evidence[f"n_pts_{key}"] = len(dxs)
-        evidence[f"median_dx_{key}"] = med_dx
-        evidence[f"median_dy_{key}"] = med_dy
+        evidence[f"n_{key}"] = len(group)
+        evidence[f"base_pts_{key}"] = base_pts
+        evidence[f"best_pts_{key}"] = best_pts
+        evidence[f"pts_gain_pct_{key}"] = pts_gain_pct
+        evidence[f"best_dx_{key}"] = best_dx
+        evidence[f"best_dy_{key}"] = best_dy
         evidence[f"shift_xy_{key}"] = shift
-        if shift > XY_SHIFT_THRESH:
+        if base_pts >= 500 and shift >= XY_SHIFT_THRESH and pts_gain_pct >= XY_PTS_GAIN_THRESH:
             flag = True
-            evidence[f"direction_hint_{key}"] = {"dx": med_dx, "dy": med_dy}
+            evidence[f"suggested_dx_{key}"] = best_dx
+            evidence[f"suggested_dy_{key}"] = best_dy
     return {"flag": flag, "type": "L-XY" if flag else "L-NONE", "evidence": evidence}
 
 
 def batch_rule_yaw(lot, ctx):
-    """Share of Cyclists flipped > 135 deg relative to nearest Car within 8 m (needs camera check)."""
-    diffs, flipped_refs = [], []
+    """Share of parallel Cyclists flipped > 135 deg relative to nearest Car within 8 m (needs camera check)."""
+    total_pairs = 0
+    parallel_diffs, flipped_refs = [], []
     for b in lot:
         if b["label"] != "Cyclist":
             continue
@@ -227,19 +254,21 @@ def batch_rule_yaw(lot, ctx):
             continue
         nearest = min(cars, key=lambda c: math.hypot(c["x"] - b["x"], c["y"] - b["y"]))
         diff = angle_diff_deg(b["yaw"], nearest["yaw"])
-        diffs.append(diff)
-        if diff > YAW_FLIP_DEG:
-            flipped_refs.append(f"{b['frame']}:{b['box_id']}")
+        total_pairs += 1
+        if diff < YAW_SAME_DEG or diff > YAW_FLIP_DEG:
+            parallel_diffs.append(diff)
+            if diff > YAW_FLIP_DEG:
+                flipped_refs.append(f"{b['frame']}:{b['box_id']}")
     evidence, flag = {}, False
-    if len(diffs) >= MIN_CLASS_N:
-        rate = round(len(flipped_refs) / len(diffs), 3)
-        evidence["pairs_cyclist_car"] = len(diffs)
+    if len(parallel_diffs) >= MIN_CLASS_N:
+        rate = round(len(flipped_refs) / len(parallel_diffs), 3)
+        evidence["total_pairs_8m"] = total_pairs
+        evidence["parallel_pairs_8m"] = len(parallel_diffs)
         evidence["flipped_cyclist"] = len(flipped_refs)
-        evidence["flipped_rate_cyclist"] = rate
-        evidence["median_yaw_diff_deg"] = round(statistics.median(diffs), 1)
+        evidence["flipped_rate_parallel"] = rate
         if rate >= YAW_FLIP_RATE_THRESH:
             flag = True
-            evidence["sample_boxes_for_camera_check"] = flipped_refs[:5]
+            evidence["sample_boxes_for_camera_check"] = flipped_refs[:6]
     return {"flag": flag, "type": "L-YAW" if flag else "L-NONE", "evidence": evidence}
 
 
