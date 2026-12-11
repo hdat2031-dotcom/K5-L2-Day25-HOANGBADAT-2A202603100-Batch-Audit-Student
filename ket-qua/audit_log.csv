@@ -20,3 +20,9 @@ lo4,s04f27,p7,Car,3,P3,Y,OK,,ca_lo,Y,pp_id=405; vong 3 xac minh tren D25-NHOM3-l
 lo4,s03f52,p31,Car,3,P3,Y,OK,,ca_lo,Y,pp_id=638; vong 3 xac minh tren D25-NHOM3-lo4-fixed (scale=1.17 keep_base): khung om khit xe (1273 pts) va day cham dat
 lo1,s01f29,p33,Car,3,P3,Y,OK,,ca_lo,Y,pp_id=978; vong 3 xac minh tren D25-NHOM3-lo1-fixed (dx=-0.38 dy=+0.36): goc BEV khung om gon cum diem (1760 pts)
 lo1,s03f49,p1,Car,3,P3,Y,OK,,ca_lo,Y,pp_id=49; vong 3 xac minh tren D25-NHOM3-lo1-fixed (dx=-0.38 dy=+0.36): goc BEV khung om gon cum diem (1022 pts)
+lo1,s04f15,p1,Car,2,P1,Y,E7,chinh,ca_lo,Y,pp_id=64; BEV ban goc: cum diem than xe truot lech ra ngoai khung box
+lo1,s04f15,p22,Car,2,P1,Y,E7,chinh,ca_lo,Y,pp_id=72; BEV ban goc: cum diem than xe truot lech ra ngoai khung box
+lo1,s03f49,p7,Cyclist,2,P1,Y,E7,chinh,ca_lo,Y,pp_id=823; BEV ban goc: cum diem truot lech cung huong L-XY ca lo
+lo2,s01f05,p14,Car,2,P1,Y,OK,,le,N,khong pp_id (-3.42 4.04 -0.97); ban goc om chuan khong co loi ca lo
+lo2,s01f05,p3,Cyclist,2,P1,Y,OK,,le,N,khong pp_id (-19.70 -10.65 -0.24); lo sach giu nguyen goc
+

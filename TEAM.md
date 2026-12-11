@@ -11,11 +11,11 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 
 | MSSV | Họ và tên | Mã vai | Phần việc |
 | --- | --- | --- | --- |
-| 2A202603100 | Hoàng Bá Đạt | P1 | Nhóm trưởng, hướng dẫn & kế hoạch (`audit_plan.md`), `prelabel_report.md`, `script_note.md`, phiếu `TK-3.md`, điều phối QC & quyết định (`decision.md`, `diagnosis.json`), giữ mốc Git (`15:00`, `lock-d25`, `submit-d25`), trình bày phản biện |
-| 2A202603209 | Nguyễn Đức Anh | P2 | Phụ trách script (`src/batch_checks.py`, `batch_report.json`, `flags.csv`), chạy tool T1 (`pp_prelabel`, `cost`), chạy sửa lô (`fix_lot.py`, `fix_log.csv`), thống kê T5 & phiếu `TK-2.md`, chạy `qc_sample summary`, viết `group_report.md` & số liệu phản biện |
-| 2A202603098 | Nguyễn Hồng Sơn | P3 | Vận hành Docker/CVAT chủ lực, xử lý 10 box T1, phụ trách nhật ký mở box (`audit_log.csv`, giữ trần 40 lượt soi), viết `model_defect_report.md` & phiếu `TK-1.md`, hỗ trợ gom `qc.csv`, dựng 5 slide `present.pdf` |
+| 03100 | Hoàng Bá Đạt | P1 | Nhóm trưởng, hướng dẫn & kế hoạch (`audit_plan.md`), `prelabel_report.md`, `script_note.md`, phiếu `TK-3.md`, điều phối QC & quyết định (`decision.md`, `diagnosis.json`), giữ mốc Git (`15:00`, `lock-d25`, `submit-d25`), trình bày phản biện |
+| 03209 | Nguyễn Đức Anh | P2 | Phụ trách script (`src/batch_checks.py`, `batch_report.json`, `flags.csv`), chạy tool T1 (`pp_prelabel`, `cost`), chạy sửa lô (`fix_lot.py`, `fix_log.csv`), thống kê T5 & phiếu `TK-2.md`, chạy `qc_sample summary`, viết `group_report.md` & số liệu phản biện |
+| 03098 | Nguyễn Hồng Sơn | P3 | Vận hành Docker/CVAT chủ lực, xử lý 10 box T1, phụ trách nhật ký mở box (`audit_log.csv`, giữ trần 40 lượt soi), viết `model_defect_report.md` & phiếu `TK-1.md`, hỗ trợ gom `qc.csv`, dựng 5 slide `present.pdf` |
 
-> **Lưu ý trước 17:25 (`lock-d25`):** `labkit/git_gate.py` yêu cầu cột `MSSV` ở bảng trên **chỉ gồm chữ số (`[0-9]+`)** và khớp tên tệp báo cáo cá nhân `report/team/<MSSV>_<HoTen>.md`. Cả nhóm cập nhật họ tên đầy đủ và MSSV dạng số trước khi khóa bài.
+> **Quy ước MSSV theo Coach:** Đã chuẩn hóa cột `MSSV` ở bảng trên sang **5 số cuối** (`03100`, `03209`, `03098`) chỉ gồm chữ số (`[0-9]+`) để khớp kiểm tra của `labkit/git_gate.py` và tên tệp báo cáo cá nhân `report/team/03100_HoangBaDat.md`, `03209_NguyenDucAnh.md`, `03098_NguyenHongSon.md`.
 
 ## Chia vòng
 
@@ -65,7 +65,7 @@ Làm lô nào thì ngồi máy giữ task của lô đó; máy chung giữ đủ
 | **16:45–17:10 · T5 (Báo cáo lỗi model)** | Viết phiếu `ket-qua/tickets/TK-3.md`, rà soát nguyên nhân gốc và đủ bằng chứng frame/box | Xuất số liệu bảng `class × khoảng cách × lô`, viết phiếu `ket-qua/tickets/TK-2.md` | Viết chính `ket-qua/model_defect_report.md` và phiếu `ket-qua/tickets/TK-1.md` |
 | **17:10–17:25 · T6 (QC & Khóa `lock-d25`)** | Chạy `qc_sample.py draw` (chia **20 box/người**), chấm 20 box, chốt `decision.md` & `diagnosis.json`, chạy `labkit --checkpoint lock` & push tag **`lock-d25`** đúng **17:25** | Chấm 20 box QC, chạy `qc_sample.py summary`, rà soát định dạng `diagnosis.json` (`final_file`, `root_cause`, `qc_shortfall`) | Chấm 20 box QC, điều phối CVAT & gom kết quả vào `qc.csv` (không sửa `lot_sha256`) |
 | **17:25–18:00 · T7–T8 (Phản biện & `submit-d25`)** | Trình bày 3 phút, điền `verdict_revised.json` (nếu đổi phán quyết), chạy `labkit --checkpoint submit` & push **`submit-d25`** | Viết `report/team/group_report.md`, chuẩn bị số liệu chất vấn/phản biện từ `audit_log`, `batch_report`, `qc.csv` | Dựng 5 slide `ket-qua/present.pdf` (chỉ bảng/biểu đồ/sơ đồ, không ảnh raw) |
-| **Việc cá nhân bắt buộc (cả 3 người)** | Viết `report/team/<MSSV>_HoangBaDat.md` + 3 câu exit ticket + 1 quyết định đã đổi (Slide 4) + nộp link LMS | Viết `report/team/<MSSV>_DucAnh.md` + 3 câu exit ticket + 1 quyết định đã đổi (Slide 4) + nộp link LMS | Viết `report/team/<MSSV>_Son.md` + 3 câu exit ticket + 1 quyết định đã đổi (Slide 4) + nộp link LMS |
+| **Việc cá nhân bắt buộc (cả 3 người)** | Viết `report/team/03100_HoangBaDat.md` + 3 câu exit ticket + 1 quyết định đã đổi (Slide 4) + nộp link LMS | Viết `report/team/03209_NguyenDucAnh.md` + 3 câu exit ticket + 1 quyết định đã đổi (Slide 4) + nộp link LMS | Viết `report/team/03098_NguyenHongSon.md` + 3 câu exit ticket + 1 quyết định đã đổi (Slide 4) + nộp link LMS |
 
 ### Nguyên tắc chống xung đột Git
 - Mỗi tệp trong `ket-qua/` chỉ có **1 người sửa trực tiếp** theo bảng trên; các thành viên khác gửi số liệu hoặc nhập tại máy chung rồi `git pull` trước khi sửa.

@@ -2,7 +2,7 @@
 
 ## 1. Tóm tắt
 
-Script `src/batch_checks.py` (v2) và đối chiếu 6 lô cho thấy 4/6 lô có dấu hiệu lỗi cả lô: `lo1` L-XY (dịch ngang ~(-0,38; +0,36) m, Car +44,6% điểm LiDAR khi dịch thử), `lo3` L-YAW (Cyclist ngược hướng Car song song: 7/10 = 70,0%), `lo4` L-SIZE (Car co ~0,855×, 0/135 box nằm trong Bảng 4.3), `lo6` L-Z (cả 3 class bay cao ~+0,45 m, E2 71–80%). `lo2` và `lo5` không có chỉ số nào vượt ngưỡng nên giữ nguyên. Nhóm đã sửa 4 lô bằng `scripts/fix_lot.py` (xem `fix_log.csv`); sau sửa `batch_report_sau_sua.json` báo 6/6 lô `L-NONE`. Mới có `lo6` được mở xem bằng mắt (góc nhìn bên) để xác nhận; `lo1`, `lo3`, `lo4` mới có bằng chứng từ script và chưa được xác nhận trên CVAT.
+Script `src/batch_checks.py` (v2) và đối chiếu 6 lô cho thấy 4/6 lô có dấu hiệu lỗi cả lô: `lo1` L-XY (dịch ngang ~(-0,38; +0,36) m, Car +44,6% điểm LiDAR khi dịch thử), `lo3` L-YAW (Cyclist ngược hướng Car song song: 7/10 = 70,0%), `lo4` L-SIZE (Car co ~0,855×, 0/135 box nằm trong Bảng 4.3), `lo6` L-Z (cả 3 class bay cao ~+0,45 m, E2 71–80%). `lo2` và `lo5` không có chỉ số nào vượt ngưỡng nên giữ nguyên. Nhóm đã sửa 4 lô bằng `scripts/fix_lot.py` (xem `fix_log.csv`); sau sửa `batch_report_sau_sua.json` báo 6/6 lô `L-NONE`. Cả 6 lô (`lo1`–`lo6`) đều đã được xác nhận bằng mắt trên CVAT với `26/40` lượt soi (`P1`: 12 lượt, `P3`: 14 lượt trong `ket-qua/audit_log.csv`): 4 phép sửa cả lô khớp thực tế (còn 2 lô sạch giữ nguyên chuẩn), đồng thời `P3` phát hiện `4` box điểm thấp ban đầu là box ma `E6` (`lo3`: `802,957,418`; `lo4`: `255`) — cho thấy lỗi thừa box / box ma lẻ lặp chung trên các lô của model PointPillars.
 
 ## 2. Lỗi theo class × khoảng cách × batch
 
@@ -46,8 +46,7 @@ Báo cáo Day 24 (`audit_report_r1.json`) cho thấy lỗi nhiều nhất của 
 
 ## 5. Chưa xem
 
-- `lo1`, `lo3`, `lo4`: chưa mở bằng mắt trên CVAT, kết luận mới dựa trên script. Riêng hướng đầu–đuôi 180° của Cyclist ở `lo3` cần xem 7 ảnh camera mới chắc.
-- `lo2`: mới kiểm bằng LiDAR (5/6 Cyclist thấp không có điểm phía trên nóc), chưa mở ảnh camera.
-- E5 (thiếu box) và E4 (sai class) cho cả 6 lô: script không đo được.
-- Box Truck/Bus (`lo2`: 8 Truck, 2 Bus trong 50 m) quá ít để kết luận.
-- Box xa 30–50 m: ít điểm LiDAR, chưa xem bằng mắt.
+- Mẫu QC ngẫu nhiên `60` box trong `ket-qua/qc.csv` trên phiên bản cuối của cả 6 lô: đang tiến hành chấm bằng mắt (để thống kê chính xác tỉ lệ lỗi thừa box / box ma `E6` và các lỗi lẻ còn lại).
+- E5 (thiếu box) và E4 (sai class) trên toàn bộ 1.092 box của 6 lô: script không tự đo được.
+- Box Truck/Bus (`lo2`: 8 Truck, 2 Bus trong 50 m) quá ít để kết luận thống kê theo lô.
+- Box xa 30–50 m ngoài danh sách 26 lượt audit: ít điểm LiDAR, chờ kiểm qua mẫu QC 60 box.

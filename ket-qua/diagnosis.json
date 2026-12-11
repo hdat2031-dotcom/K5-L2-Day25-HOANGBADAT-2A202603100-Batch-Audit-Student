@@ -1,0 +1,71 @@
+{
+  "group": "nhom3",
+  "lots": {
+    "lo1": {
+      "flag": true,
+      "type": "L-XY",
+      "scope": "Car, Cyclist",
+      "fix": {"dx": -0.38, "dy": 0.36},
+      "evidence": "dịch thử (-0.375,+0.325): Car +44.6% điểm trong box (25086->36281), Cyclist +72.3%; lô khác <=20.7%. V2 P1 soi 3 box BEV gốc (64,72,823 trượt lệch ngoài khung) + V3 P3 soi 2 box sau sửa (978,49: 1760/1022 điểm, ôm gọn cụm điểm)",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 5,
+      "final_file": "lo1_fixed.json"
+    },
+    "lo2": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "không chỉ số nào vượt ngưỡng; Car 4.39x1.83x1.56, E2 11.5%, E6 0%; Cyclist thấp h~1.15 m có 0 điểm phía trên nóc. P1 soi 2 box trên CVAT: ôm chuẩn, giữ nguyên gốc",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo3": {
+      "flag": true,
+      "type": "L-YAW",
+      "scope": "Cyclist",
+      "fix": {"dyaw": 3.1416},
+      "evidence": "Cyclist ngược Car song song trong 8 m: 7/10 (70.0%), lô khác <=47.6%; sau sửa giảm còn 3/10 (30.0%). P3 mở 7 box: 3 box (802,957,418) là box ma E6; 2 Cyclist thật (277 sc=0.706, 565 sc=0.663) xác nhận qua 7 camera ngược 180 deg; V3 (483,817) đúng chiều",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 7,
+      "final_file": "lo3_fixed.json"
+    },
+    "lo4": {
+      "flag": true,
+      "type": "L-SIZE",
+      "scope": "Car",
+      "fix": {"scale_l": 1.17, "scale_w": 1.17, "scale_h": 1.17, "keep_base": true},
+      "evidence": "Car n=135 trung vị 3.54x1.49x1.27 m, 0/135 trong Bảng 4.3, E3 35.6%; sau sửa 4.14x1.74x1.49 m (60.7%). P3 mở 5 box: 255 là box ma E6; 2 Car thật (792,691) co ~0.85x; V3 (405,638: 2489/1273 pts) ôm khít và chạm đất",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 5,
+      "final_file": "lo4_fixed.json"
+    },
+    "lo5": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "không chỉ số nào vượt ngưỡng; soi 2 box (Car pp_id 872, Pedestrian pp_id 634): 0 lỗi, chỉ có box ma lẻ E6 8.1% ở dải xa",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo6": {
+      "flag": true,
+      "type": "L-Z",
+      "scope": "Car, Cyclist, Pedestrian",
+      "fix": {"dz": -0.45},
+      "evidence": "median(base-ground) Car +0.518, Cyclist +0.555 so với lô sạch +0.085/+0.090; P1 soi 3 box góc nhìn bên: cả 3 bay ~0.5 m; sau sửa soi thêm 2 box (185,99): chạm mặt đường",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 5,
+      "final_file": "lo6_fixed.json"
+    }
+  }
+}
