@@ -2,7 +2,7 @@
 
 ## 1. Tóm tắt
 
-Script `src/batch_checks.py` (v2) và đối chiếu 6 lô cho thấy 4/6 lô có dấu hiệu lỗi cả lô: `lo1` L-XY (dịch ngang ~(-0,38; +0,36) m, Car +44,6% điểm LiDAR khi dịch thử), `lo3` L-YAW (Cyclist ngược hướng Car song song: 7/10 = 70,0%), `lo4` L-SIZE (Car co ~0,855×, 0/135 box nằm trong Bảng 4.3), `lo6` L-Z (cả 3 class bay cao ~+0,45 m, E2 71–80%). `lo2` và `lo5` không có chỉ số nào vượt ngưỡng nên giữ nguyên. Nhóm đã sửa 4 lô bằng `scripts/fix_lot.py` (xem `fix_log.csv`); sau sửa `batch_report_sau_sua.json` báo 6/6 lô `L-NONE`. Cả 6 lô (`lo1`–`lo6`) đều đã được xác nhận bằng mắt trên CVAT với `26/40` lượt soi (`P1`: 12 lượt, `P3`: 14 lượt trong `ket-qua/audit_log.csv`): 4 phép sửa cả lô khớp thực tế (còn 2 lô sạch giữ nguyên chuẩn), đồng thời `P3` phát hiện `4` box điểm thấp ban đầu là box ma `E6` (`lo3`: `802,957,418`; `lo4`: `255`) — cho thấy lỗi thừa box / box ma lẻ lặp chung trên các lô của model PointPillars.
+Script `src/batch_checks.py` (v2) và đối chiếu 6 lô cho thấy 4/6 lô có dấu hiệu lỗi cả lô: `lo1` L-XY (dịch ngang ~(-0,38; +0,36) m, Car +44,6% điểm LiDAR khi dịch thử), `lo3` L-YAW (Cyclist ngược hướng Car song song: 7/10 = 70,0%), `lo4` L-SIZE (Car co ~0,855×, 0/135 box nằm trong Bảng 4.3), `lo6` L-Z (cả 3 class bay cao ~+0,45 m, E2 71–80%). `lo2` và `lo5` không có chỉ số nào vượt ngưỡng nên giữ nguyên. Nhóm đã sửa 4 lô bằng `scripts/fix_lot.py` (xem `fix_log.csv`); sau sửa `batch_report_sau_sua.json` báo 6/6 lô `L-NONE`. Cả 6 lô (`lo1`–`lo6`) đều đã được xác nhận bằng mắt trên CVAT với `26/40` lượt soi (`P1`: 12 lượt, `P3`: 14 lượt trong `ket-qua/audit_log.csv`) và chấm đủ `60/60` box QC (`ket-qua/qc.csv`: `20 OK`, `2 E4`, `38 E6`, `0` lỗi hình học `E1/E2/E3/E7`): 4 phép sửa cả lô khớp thực tế, trong khi lỗi box ma `E6` xuất hiện phổ biến trên cả 6 lô (cao nhất ở lô sạch `lo5`: `8/9 = 88,9%`), khẳng định đây là lỗi ngưỡng score / false positive chung của model PointPillars.
 
 ## 2. Lỗi theo class × khoảng cách × batch
 
@@ -46,7 +46,6 @@ Báo cáo Day 24 (`audit_report_r1.json`) cho thấy lỗi nhiều nhất của 
 
 ## 5. Chưa xem
 
-- Mẫu QC ngẫu nhiên `60` box trong `ket-qua/qc.csv` trên phiên bản cuối của cả 6 lô: đang tiến hành chấm bằng mắt (để thống kê chính xác tỉ lệ lỗi thừa box / box ma `E6` và các lỗi lẻ còn lại).
-- E5 (thiếu box) và E4 (sai class) trên toàn bộ 1.092 box của 6 lô: script không tự đo được.
+- Mẫu QC ngẫu nhiên `60` box trong `ket-qua/qc.csv` trên phiên bản cuối của cả 6 lô đã chấm đủ **`60/60`** (`20 OK`, `2 E4`, `38 E6`, `0 E1/E2/E3/E7`), trong đó `lo5` gốc có tỉ lệ `E6` tới `8/9` (`88,9%`), xác nhận lỗi thừa box / box ma phổ biến của PointPillars; phần ~1.000 box còn lại ngoài `26` lượt audit + `60` box QC chưa mở xem hết từng box trên CVAT.
+- E5 (thiếu box) và E4 (sai class) trên toàn bộ 1.092 box của 6 lô: script không tự đo được (trong mẫu QC 60 box gặp 2 trường hợp E4 tại `lo1` và `lo3`).
 - Box Truck/Bus (`lo2`: 8 Truck, 2 Bus trong 50 m) quá ít để kết luận thống kê theo lô.
-- Box xa 30–50 m ngoài danh sách 26 lượt audit: ít điểm LiDAR, chờ kiểm qua mẫu QC 60 box.
