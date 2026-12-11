@@ -38,6 +38,15 @@ SIZES = {
 REF_BASE = {"Car": -1.74, "Truck": -1.65, "Bus": -1.73, "Cyclist": -1.56, "Pedestrian": -1.46}
 LOT_TYPES = ("L-YAW", "L-SIZE", "L-Z", "L-XY", "L-OTHER", "L-NONE")
 MAX_RANGE = 50.0
+MIN_CLASS_N = 5
+TYPICAL_CAR = (4.42, 1.80, 1.55)
+BASE_DIFF_THRESH = 0.25
+SIZE_IN_TABLE_THRESH = 0.70
+XY_SHIFT_THRESH = 0.30
+YAW_FLIP_DEG = 135.0
+YAW_NEIGHBOR_RADIUS = 8.0
+YAW_FLIP_RATE_THRESH = 0.50
+E6_RATE_THRESH = 0.50
 
 
 class LotContext:
@@ -89,6 +98,11 @@ def base(box):
     return box["z"] - box["h"] / 2
 
 
+def angle_diff_deg(a, b):
+    """Smallest angular difference between two yaw angles (radians), in degrees [0, 180]."""
+    return math.degrees(abs((a - b + math.pi) % math.tau - math.pi))
+
+
 # ---- Box rules (Day 24). Each returns a list of E codes. ----
 
 def rule_base(box, ctx):
@@ -109,22 +123,142 @@ def rule_points(box, ctx):
 # ---- Lot rules. Each returns {"flag", "type", "evidence"}. ----
 
 def batch_rule_base(lot, ctx):
-    """Example: median box base per class against REF_BASE. Threshold 0.25 m is a placeholder."""
+    """Median box base per class against REF_BASE and ground_z around each box."""
     evidence, flag = {}, False
     for cls, ref in REF_BASE.items():
-        values = [base(b) for b in lot if b["label"] == cls]
-        if len(values) < 5:
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < MIN_CLASS_N:
             continue
+        values = [base(b) for b in group]
         median = round(statistics.median(values), 3)
-        evidence[f"median_base_{cls.lower()}"] = median
-        evidence[f"n_{cls.lower()}"] = len(values)
-        if abs(median - ref) > 0.25:
+        diff_ref = round(median - ref, 3)
+        ground_deltas = [base(b) - gz for b in group if (gz := ctx.ground_z(b)) is not None]
+        key = cls.lower()
+        evidence[f"median_base_{key}"] = median
+        evidence[f"n_{key}"] = len(values)
+        if ground_deltas:
+            med_dz_ground = round(statistics.median(ground_deltas), 3)
+            e2_rate = round(sum(abs(d) > 0.3 for d in ground_deltas) / len(ground_deltas), 3)
+            evidence[f"median_dz_ground_{key}"] = med_dz_ground
+            evidence[f"e2_rate_{key}"] = e2_rate
+        if len(ground_deltas) >= MIN_CLASS_N:
+            expected_offset = max(0.0, ref - (-1.70))
+            ground_excess = med_dz_ground - expected_offset
+            triggered = (
+                (abs(diff_ref) > BASE_DIFF_THRESH and abs(ground_excess) > BASE_DIFF_THRESH
+                 and diff_ref * ground_excess > 0)
+                or (abs(ground_excess) > BASE_DIFF_THRESH and e2_rate >= 0.40)
+            )
+        else:
+            ground_excess = None
+            triggered = abs(diff_ref) > BASE_DIFF_THRESH
+        if triggered:
             flag = True
-            evidence[f"ref_{cls.lower()}"] = ref
+            evidence[f"ref_{key}"] = ref
+            evidence[f"suggested_dz_{key}"] = (
+                round(-ground_excess, 3) if ground_excess is not None else round(-diff_ref, 3)
+            )
     return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
 
 
-# Add batch_rule_* for the other lot-level types you planned (L-YAW, L-SIZE, L-XY, ...).
+def batch_rule_size(lot, ctx):
+    """Median l/w/h, Table 4.3 in-range rate, and E3 rate per class."""
+    evidence, flag = {}, False
+    for cls, bounds in SIZES.items():
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < MIN_CLASS_N:
+            continue
+        med = {k: round(statistics.median(b[k] for b in group), 3) for k in "lwh"}
+        inside = sum(all(low <= b[k] <= high for k, (low, high) in zip("lwh", bounds)) for b in group)
+        in_table_rate = round(inside / len(group), 3)
+        e3_rate = round(sum(bool(rule_size(b, ctx)) for b in group) / len(group), 3)
+        med_outside = any(not (low <= med[k] <= high) for k, (low, high) in zip("lwh", bounds))
+        key = cls.lower()
+        evidence[f"n_{key}"] = len(group)
+        evidence[f"median_lwh_{key}"] = [med["l"], med["w"], med["h"]]
+        evidence[f"in_table_rate_{key}"] = in_table_rate
+        evidence[f"e3_rate_{key}"] = e3_rate
+        if in_table_rate < SIZE_IN_TABLE_THRESH or med_outside or e3_rate >= 0.40:
+            flag = True
+            if cls == "Car":
+                evidence["suggested_scale_car_vs_typical"] = [
+                    round(t / med[k], 3) for t, k in zip(TYPICAL_CAR, "lwh")
+                ]
+    return {"flag": flag, "type": "L-SIZE" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_xy(lot, ctx):
+    """Median horizontal offset between box center and mean of enclosed LiDAR points."""
+    evidence, flag = {}, False
+    for cls in SIZES:
+        dxs, dys = [], []
+        for b in lot:
+            if b["label"] != cls:
+                continue
+            pts = ctx.points_in(b)
+            if len(pts) < 5:
+                continue
+            dxs.append(float(np.mean(pts[:, 0])) - b["x"])
+            dys.append(float(np.mean(pts[:, 1])) - b["y"])
+        if len(dxs) < MIN_CLASS_N:
+            continue
+        med_dx = round(statistics.median(dxs), 3)
+        med_dy = round(statistics.median(dys), 3)
+        shift = round(math.hypot(med_dx, med_dy), 3)
+        key = cls.lower()
+        evidence[f"n_pts_{key}"] = len(dxs)
+        evidence[f"median_dx_{key}"] = med_dx
+        evidence[f"median_dy_{key}"] = med_dy
+        evidence[f"shift_xy_{key}"] = shift
+        if shift > XY_SHIFT_THRESH:
+            flag = True
+            evidence[f"direction_hint_{key}"] = {"dx": med_dx, "dy": med_dy}
+    return {"flag": flag, "type": "L-XY" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_yaw(lot, ctx):
+    """Share of Cyclists flipped > 135 deg relative to nearest Car within 8 m (needs camera check)."""
+    diffs, flipped_refs = [], []
+    for b in lot:
+        if b["label"] != "Cyclist":
+            continue
+        cars = [n for n in ctx.neighbors(b, YAW_NEIGHBOR_RADIUS) if n["label"] == "Car"]
+        if not cars:
+            continue
+        nearest = min(cars, key=lambda c: math.hypot(c["x"] - b["x"], c["y"] - b["y"]))
+        diff = angle_diff_deg(b["yaw"], nearest["yaw"])
+        diffs.append(diff)
+        if diff > YAW_FLIP_DEG:
+            flipped_refs.append(f"{b['frame']}:{b['box_id']}")
+    evidence, flag = {}, False
+    if len(diffs) >= MIN_CLASS_N:
+        rate = round(len(flipped_refs) / len(diffs), 3)
+        evidence["pairs_cyclist_car"] = len(diffs)
+        evidence["flipped_cyclist"] = len(flipped_refs)
+        evidence["flipped_rate_cyclist"] = rate
+        evidence["median_yaw_diff_deg"] = round(statistics.median(diffs), 1)
+        if rate >= YAW_FLIP_RATE_THRESH:
+            flag = True
+            evidence["sample_boxes_for_camera_check"] = flipped_refs[:5]
+    return {"flag": flag, "type": "L-YAW" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_empty_boxes(lot, ctx):
+    """Flag lots with high E6 empty-box rate when not dominated by ground-height shift."""
+    evidence, flag = {}, False
+    for cls in SIZES:
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < MIN_CLASS_N:
+            continue
+        e6_rate = round(sum(bool(rule_points(b, ctx)) for b in group) / len(group), 3)
+        ground_deltas = [base(b) - gz for b in group if (gz := ctx.ground_z(b)) is not None]
+        e2_rate = sum(abs(d) > 0.3 for d in ground_deltas) / len(ground_deltas) if ground_deltas else 0.0
+        key = cls.lower()
+        evidence[f"n_{key}"] = len(group)
+        evidence[f"e6_rate_{key}"] = e6_rate
+        if e6_rate >= E6_RATE_THRESH and e2_rate < 0.50:
+            flag = True
+    return {"flag": flag, "type": "L-OTHER" if flag else "L-NONE", "evidence": evidence}
 
 
 def read_lot(path):
@@ -217,6 +351,14 @@ def main():
     print("lot | class | n | l | w | h | trong_bang_4_3 | base")
     for row in table:
         print(" | ".join(map(str, row)))
+    by_code = {}
+    for lot_name, frame, box_id, cls, code, _ in flags:
+        by_code.setdefault((lot_name, cls, code), set()).add((frame, box_id))
+    print("\nlot | class | n | E2% | E3% | E6%")
+    for row in table:
+        lot_name, cls, n = row[0], row[1], row[2]
+        rates = [f"{100 * len(by_code.get((lot_name, cls, c), ())) / n:.1f}%" for c in ("E2", "E3", "E6")]
+        print(" | ".join((lot_name, cls, str(n), *rates)))
     flagged = [f"{e['lot']}:{e['type']}" for e in report if e["flag"]]
     print(f"{len(flags)} cờ box, lô có cờ: {', '.join(flagged) or 'không'} -> {args.out}", file=sys.stderr)
 
