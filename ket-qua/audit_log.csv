@@ -6,3 +6,17 @@ lo6,s04f47,p8,Car,2,P1,Y,E2,nang,ca_lo,Y,pp_id=558; side view: day hop bay tren 
 lo6,s01f43,p5,Cyclist,2,P1,Y,E2,nang,ca_lo,Y,pp_id=487; side view: day hop bay tren mat duong (script dz_ground=+0.36m); cung huong voi Car => L-Z ca lo
 lo6,s01f43,p10,Car,3,P1,Y,OK,,ca_lo,Y,pp_id=185; vong 3 xac minh tren D25-NHOM3-lo6-fixed (dz=-0.45): day hop Car cham sat mat duong
 lo6,s01f43,p23,Cyclist,3,P1,Y,OK,,ca_lo,Y,pp_id=99; vong 3 xac minh tren D25-NHOM3-lo6-fixed (dz=-0.45): day hop Cyclist cham sat mat duong
+lo3,s01f33,p23,Cyclist,2,P3,Y,E6,chinh,le,N,pp_id=802; box ma ngoai le (sc=0.367 base=-1.31)
+lo3,s03f45,p3,Cyclist,2,P3,Y,E6,chinh,le,N,pp_id=957; box ma bay cao ngoai le (sc=0.273 base=-0.82)
+lo3,s03f45,p29,Cyclist,2,P3,Y,E6,chinh,le,N,pp_id=418; box ma bay cao ngoai le (base=-0.69)
+lo3,s03f45,p2,Cyclist,2,P3,Y,E1,nang,ca_lo,Y,pp_id=277; Cyclist that sat duong (510 pts sc=0.706): 7 anh camera xac nhan nguoc dau 180 deg => L-YAW
+lo3,s03f45,p34,Cyclist,2,P3,Y,E1,nang,ca_lo,Y,pp_id=565; Cyclist that sat duong (224 pts sc=0.663): 7 anh camera xac nhan nguoc dau 180 deg => L-YAW
+lo4,s02f06,p26,Car,2,P3,Y,E6,chinh,le,N,pp_id=255; box ma (sc=0.321)
+lo4,s03f52,p14,Car,2,P3,Y,E3,nang,ca_lo,Y,pp_id=792; Car that (315 pts sc=0.814): khung co nho ~0.85x (3.72x1.44x1.24) nhung day cham dat => L-SIZE
+lo4,s04f27,p1,Car,2,P3,Y,E3,nang,ca_lo,Y,pp_id=691; Car that (310 pts sc=0.659): khung co nho ~0.85x (3.80x1.39x1.21) nhung day cham dat => L-SIZE
+lo3,s05f24,p9,Cyclist,3,P3,Y,OK,,ca_lo,Y,pp_id=483; vong 3 xac minh tren D25-NHOM3-lo3-fixed (dyaw=3.1416): 7 anh camera xac nhan dau xe dap dung chieu
+lo3,s04f59,p14,Cyclist,3,P3,Y,OK,,ca_lo,Y,pp_id=817; vong 3 xac minh tren D25-NHOM3-lo3-fixed (dyaw=3.1416): 7 anh camera xac nhan dau xe dap dung chieu
+lo4,s04f27,p7,Car,3,P3,Y,OK,,ca_lo,Y,pp_id=405; vong 3 xac minh tren D25-NHOM3-lo4-fixed (scale=1.17 keep_base): khung om khit xe (2489 pts) va day cham dat
+lo4,s03f52,p31,Car,3,P3,Y,OK,,ca_lo,Y,pp_id=638; vong 3 xac minh tren D25-NHOM3-lo4-fixed (scale=1.17 keep_base): khung om khit xe (1273 pts) va day cham dat
+lo1,s01f29,p33,Car,3,P3,Y,OK,,ca_lo,Y,pp_id=978; vong 3 xac minh tren D25-NHOM3-lo1-fixed (dx=-0.38 dy=+0.36): goc BEV khung om gon cum diem (1760 pts)
+lo1,s03f49,p1,Car,3,P3,Y,OK,,ca_lo,Y,pp_id=49; vong 3 xac minh tren D25-NHOM3-lo1-fixed (dx=-0.38 dy=+0.36): goc BEV khung om gon cum diem (1022 pts)
